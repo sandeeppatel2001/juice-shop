@@ -11,7 +11,12 @@ export function serveLogFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
-      res.sendFile(path.resolve('logs/', file))
+      const filePath = path.join('logs', file);
+if (path.relative('logs', filePath).startsWith('..')) {
+  res.status(403);
+  return next(new Error('Invalid file path!')); 
+}
+res.sendFile(filePath);
     } else {
       res.status(403)
       next(new Error('File names cannot contain forward slashes!'))

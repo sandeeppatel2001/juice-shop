@@ -1,4 +1,7 @@
-FROM alpine
+FROM alpine:latest
+HEALTHCHECK CMD curl --fail http://localhost:3000/ || exit 1
+USER nobody
+RUN apk add --no-cache curl
 
 RUN apk add curl
 
