@@ -11,7 +11,7 @@ export function serveKeyFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
-      res.sendFile(path.resolve('encryptionkeys/', file))
+      const safePath = path.relative('encryptionkeys/', file); if (!safePath.startsWith('..') && !safePath.includes('/')) { res.sendFile(path.resolve('encryptionkeys/', safePath)); } else { res.status(403); next(new Error('Invalid file path!')); }
     } else {
       res.status(403)
       next(new Error('File names cannot contain forward slashes!'))
