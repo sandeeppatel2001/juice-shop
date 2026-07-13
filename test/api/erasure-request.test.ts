@@ -19,7 +19,7 @@ before(async () => {
 
 void describe('/dataerasure', () => {
   void it('GET erasure form for logged-in users includes their email and security question', async () => {
-    const { token } = await login(app, { email: 'bjoern@owasp.org', password: 'kitten lesser pooch karate buffoon indoors' })
+    const { token } = await login(app, { email: 'REDACTED', password: 'REDACTED' })
 
     const res = await request(app)
       .get('/dataerasure/')
