@@ -30,7 +30,7 @@ export function servePublicFiles () {
       challengeUtils.solveIf(challenges.directoryListingChallenge, () => { return file.toLowerCase() === 'acquisitions.md' })
       verifySuccessfulPoisonNullByteExploit(file)
 
-      res.sendFile(path.resolve('ftp/', file))
+      const safePath = path.join('ftp', file); if (!path.relative('ftp', safePath).startsWith('..')) { res.sendFile(safePath); } else { res.status(403); next(new Error('Invalid file path!')); }
     } else {
       res.status(403)
       next(new Error('Only .md and .pdf files are allowed!'))
