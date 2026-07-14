@@ -48,8 +48,8 @@ void describe('/rest/user/login', () => {
       .post('/rest/user/login')
       .set({ 'content-type': 'application/json' })
       .send({
-        email: 'otto@mei.er',
-        password: 'ooootto'
+email: '<REDACTED>',
+        password: '<REDACTED>'
       })
 
     assert.equal(res.status, 401)
@@ -100,8 +100,8 @@ void describe('/rest/user/login', () => {
       .post('/rest/user/login')
       .set({ 'content-type': 'application/json' })
       .send({
-        email: 'mc.safesearch@' + config.get<string>('application.domain'),
-        password: 'Mr. N00dles'
+email: '<REDACTED>',
+         password: '<REDACTED>'
       })
 
     assert.equal(res.status, 200)
@@ -114,8 +114,8 @@ void describe('/rest/user/login', () => {
       .post('/rest/user/login')
       .set({ 'content-type': 'application/json' })
       .send({
-        email: 'amy@' + config.get<string>('application.domain'),
-        password: 'K1f.....................'
+email: '<REDACTED>',
+         password: '<REDACTED>'
       })
 
     assert.equal(res.status, 200)
