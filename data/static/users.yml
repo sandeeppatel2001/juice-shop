@@ -85,7 +85,7 @@
 -
   email: bjoern.kimminich@gmail.com
   username: bkimminich
-  password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+   password: '<REDACTED>'
   customDomain: true
   key: bjoernGoogle
   role: 'admin'
@@ -129,7 +129,7 @@
     answer: '5N0wb41L' # http://rickandmorty.wikia.com/wiki/Snuffles
 -
   email: mc.safesearch
-  password: 'Mr. N00dles'
+   password: '<REDACTED>'
   key: rapper
   role: 'customer'
   walletBalance: 13337
