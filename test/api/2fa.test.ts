@@ -39,7 +39,7 @@ void describe('/rest/2fa/verify', () => {
       type: 'password_valid_needs_second_factor_token'
     })
 
-    const totpToken = generateSync({ secret: 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH' })
+    const totpToken = generateSync({ secret: 'REDACTED' })
 
     const res = await request(app)
       .post('/rest/2fa/verify')
@@ -63,7 +63,7 @@ void describe('/rest/2fa/verify', () => {
       type: 'password_valid_needs_second_factor_token'
     })
 
-    const totpToken = generateSync({ secret: 'BI6KJAURX3LL5VQI2ZBFVLUWSBYBDX4H' })
+    const totpToken = generateSync({ secret: 'REDACTED' })
 
     const res = await request(app)
       .post('/rest/2fa/verify')
@@ -82,7 +82,7 @@ void describe('/rest/2fa/verify', () => {
       type: 'password_valid_needs_second_factor_token'
     }, 'this_surly_isnt_the_right_key')
 
-    const totpToken = generateSync({ secret: 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH' })
+    const totpToken = generateSync({ secret: 'REDACTED' })
 
     const res = await request(app)
       .post('/rest/2fa/verify')
@@ -101,7 +101,7 @@ void describe('/rest/2fa/verify', () => {
       type: 'invalid_token_type'
     })
 
-    const totpToken = generateSync({ secret: 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH' })
+    const totpToken = generateSync({ secret: 'REDACTED' })
 
     const res = await request(app)
       .post('/rest/2fa/verify')
@@ -120,7 +120,7 @@ void describe('/rest/2fa/verify', () => {
       type: 'password_valid_needs_second_factor_token'
     })
 
-    const totpToken = generateSync({ secret: 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH' })
+    const totpToken = generateSync({ secret: 'REDACTED' })
 
     const res = await request(app)
       .post('/rest/2fa/verify')
@@ -136,10 +136,10 @@ void describe('/rest/2fa/verify', () => {
 
 void describe('/rest/2fa/status', () => {
   void it('GET should indicate 2fa is setup for 2fa enabled users', async () => {
-    const { token } = await login(app, {
-      email: `wurstbrot@${config.get<string>('application.domain')}`,
-      password: 'EinBelegtesBrotMitSchinkenSCHINKEN!',
-      totpSecret: 'IFTXE3SPOEYVURT2MRYGI52TKJ4HC3KH'
+const { token } = await login(app, {
+      email: `wurstbrot@${config.get<string>('application.domain')},
+      password: 'NEW_PASSWORD_1',
+      totpSecret: 'REPLACED_SECRET_1'
     })
 
     const res = await getStatus(token)
@@ -177,8 +177,8 @@ void describe('/rest/2fa/status', () => {
 
 void describe('/rest/2fa/setup', () => {
   void it('POST should be able to setup 2fa for accounts without 2fa enabled', async () => {
-    const email = 'fooooo1@bar.com'
-    const password = '123456'
+    const email = 'fooooo1@bar.com_REPLACED_1'
+    const password = '<REDACTED>'
     const secret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     await register(app, { email, password })
@@ -210,7 +210,7 @@ void describe('/rest/2fa/setup', () => {
 
   void it('POST should fail if the password doesnt match', async () => {
     const email = 'fooooo2@bar.com'
-    const password = '123456'
+    const password = '<REDACTED>'
     const secret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     await register(app, { email, password })
@@ -235,8 +235,8 @@ void describe('/rest/2fa/setup', () => {
   })
 
   void it('POST should fail if the initial token is incorrect', async () => {
-    const email = 'fooooo3@bar.com'
-    const password = '123456'
+    const email = 'fooooo3@bar.com_REPLACED_2'
+    const password = '<REDACTED>'
     const secret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     await register(app, { email, password })
@@ -262,7 +262,7 @@ void describe('/rest/2fa/setup', () => {
 
   void it('POST should fail if the token is of the wrong type', async () => {
     const email = 'fooooo4@bar.com'
-    const password = '123456'
+    const password = '<REDACTED>'
     const secret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     await register(app, { email, password })
@@ -312,8 +312,8 @@ void describe('/rest/2fa/setup', () => {
   })
 
   void it('POST should fail if the user doesn\'t exist', async () => {
-    const email = 'nonexistent@bar.com'
-    const password = '123456'
+    const email = 'nonexistent@bar.com_REPLACED_3'
+    const password = '<REDACTED>'
     const secret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     const token = security.authorize({
@@ -321,7 +321,7 @@ void describe('/rest/2fa/setup', () => {
         id: 999,
         email,
         password: security.hash(password),
-        totpSecret: ''
+        totpSecret: '<REDACTED>'
       }
     })
     security.authenticatedUsers.put(token, (security.decode(token) as any))
@@ -347,8 +347,8 @@ void describe('/rest/2fa/setup', () => {
 
 void describe('/rest/2fa/disable', () => {
   void it('POST should be able to disable 2fa for account with 2fa enabled', async () => {
-    const email = 'fooooodisable1@bar.com'
-    const password = '123456'
+    const email = 'fooooodisable1@bar.com_REPLACED_4'
+    const password = '<REDACTED>'
     const totpSecret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     await register(app, { email, password, totpSecret })
@@ -375,7 +375,7 @@ void describe('/rest/2fa/disable', () => {
 
   void it('POST should not be possible to disable 2fa without the correct password', async () => {
     const email = 'fooooodisable2@bar.com'
-    const password = '123456'
+    const password = '<REDACTED>'
     const totpSecret = 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
 
     await register(app, { email, password, totpSecret })
@@ -401,15 +401,15 @@ void describe('/rest/2fa/disable', () => {
   })
 
   void it('POST should fail if the user doesn\'t exist', async () => {
-    const email = 'nonexistent-disable@bar.com'
-    const password = '123456'
+    const email = 'nonexistent-disable@bar.com_REPLACED_5'
+    const password = '<REDACTED>'
 
     const token = security.authorize({
       data: {
         id: 998,
         email,
         password: security.hash(password),
-        totpSecret: 'KDR5FXSOLNV6A5UAQYCKROSJZF7SVML7'
+        totpSecret: '<REDACTED>'
       }
     })
     security.authenticatedUsers.put(token, (security.decode(token) as any))
