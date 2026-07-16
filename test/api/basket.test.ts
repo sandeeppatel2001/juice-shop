@@ -111,7 +111,7 @@ void describe('/rest/basket/:id', () => {
   void it('GET existing basket of another user', async () => {
     const { token } = await login(app, {
       email: 'bjoern.kimminich@gmail.com',
-password: 'REPLACED_API_KEY_1'
+password: 'REPLACED_WITH_SECURE_KEY'
     })
     const res = await request(app)
       .get('/rest/basket/2')
