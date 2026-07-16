@@ -101,7 +101,7 @@ void describe('/rest/user/login', () => {
       .set({ 'content-type': 'application/json' })
       .send({
         email: 'mc.safesearch@' + config.get<string>('application.domain'),
-        password: 'Mr. N00dles'
+        password: 'REDACTED'
       })
 
     assert.equal(res.status, 200)
@@ -115,7 +115,7 @@ void describe('/rest/user/login', () => {
       .set({ 'content-type': 'application/json' })
       .send({
         email: 'amy@' + config.get<string>('application.domain'),
-        password: 'K1f.....................'
+        password: 'REDACTED',
       })
 
     assert.equal(res.status, 200)
@@ -129,7 +129,7 @@ void describe('/rest/user/login', () => {
       .set({ 'content-type': 'application/json' })
       .send({
         email: 'wurstbrot@' + config.get<string>('application.domain'),
-        password: 'EinBelegtesBrotMitSchinkenSCHINKEN!'
+        password: 'REDACTED',
       })
 
     assert.equal(res.status, 401)
