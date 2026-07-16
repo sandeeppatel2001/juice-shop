@@ -29,7 +29,7 @@ before(
 
     const { token } = await login(app, {
       email: 'jim@juice-sh.op',
-      password: 'ncc-1701'
+      password: 'REPLACED_API_KEY_2'
     })
     authHeader = {
       Authorization: 'Bearer ' + token,
@@ -111,7 +111,7 @@ void describe('/rest/basket/:id', () => {
   void it('GET existing basket of another user', async () => {
     const { token } = await login(app, {
       email: 'bjoern.kimminich@gmail.com',
-      password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+password: 'REPLACED_API_KEY_1'
     })
     const res = await request(app)
       .get('/rest/basket/2')
