@@ -270,7 +270,7 @@ void describe('verify', () => {
 
     void it('"jwtUnsignedChallenge" is not solved via regularly signed token even with email jwtn3d@juice-sh.op in the payload', () => {
       const token = security.authorize({ data: { email: 'jwtn3d@juice-sh.op' } })
-      req.headers = { authorization: `Bearer ${token}` }
+      req.headers = { authorization: 'REDACTED' }
 
       verify.jwtChallenges()(req, res, next)
 
@@ -278,7 +278,7 @@ void describe('verify', () => {
     })
 
     void it('"jwtForgedChallenge" is solved when forged token HMAC-signed with public RSA-key has email rsa_lord@juice-sh.op in the payload', { skip: isWindows() ? 'not supported on Windows' : false }, () => {
-      req.headers = { authorization: 'Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJkYXRhIjp7ImVtYWlsIjoicnNhX2xvcmRAanVpY2Utc2gub3AifSwiaWF0IjoxNTgyMjIxNTc1fQ.ycFwtqh4ht4Pq9K5rhiPPY256F9YCTIecd4FHFuSEAg' }
+      req.headers = { authorization: 'REDACTED' }
 
       verify.jwtChallenges()(req, res, next)
 
@@ -295,7 +295,7 @@ void describe('verify', () => {
 
     void it('"jwtForgedChallenge" is not solved when token regularly signed with private RSA-key has email rsa_lord@juice-sh.op in the payload', { skip: isWindows() ? 'not supported on Windows' : false }, () => {
       const token = security.authorize({ data: { email: 'rsa_lord@juice-sh.op' } })
-      req.headers = { authorization: `Bearer ${token}` }
+      req.headers = { authorization: 'REDACTED' }
 
       verify.jwtChallenges()(req, res, next)
 
