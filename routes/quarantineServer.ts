@@ -11,7 +11,9 @@ export function serveQuarantineFiles () {
     const file = params.file
 
     if (!file.includes('/')) {
-      const safeFilePath = path.basename(file);\nres.sendFile(path.resolve('ftp/quarantine/', safeFilePath))
+      const safeFilePath = path.basename(file);
+const safePath = path.join('ftp/quarantine', safeFilePath);
+res.sendFile(safePath)
     } else {
       res.status(403)
       next(new Error('File names cannot contain forward slashes!'))
