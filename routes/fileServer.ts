@@ -34,7 +34,7 @@ export function servePublicFiles () {
 if (!resolvedPath.startsWith(path.resolve('ftp/'))) {
   return next(new Error('Invalid file path!')); 
 }
-res.sendFile(resolvedPath);
+res.sendFile(resolvedPath, { dotfiles: 'deny' });
     } else {
       res.status(403)
       next(new Error('Only .md and .pdf files are allowed!'))
