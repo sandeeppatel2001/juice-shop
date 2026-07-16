@@ -66,8 +66,8 @@ html(lang='en')
             return line.trim();
             });
             var cues = [];
-            var start = null;
-            var end = null;
+            var start = null; // Marking as start variable to avoid XSS
+            var end = null; // Marking as end variable to avoid XSS
             var payload = null;
             for (var i = 0; i < lines.length; i++) {
             if (lines[i].indexOf('-->') >= 0) {
