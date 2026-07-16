@@ -236,8 +236,8 @@ void describe('/api/Users/:id', () => {
 void describe('/rest/user/whoami', () => {
   void it('GET own user id and email on who-am-i request', async () => {
     const { token } = await login(app, {
-      email: 'bjoern.kimminich@gmail.com',
-      password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+      email: 'REDACTED',
+      password: 'REDACTED'
     })
     const res = await request(app)
       .get('/rest/user/whoami')
@@ -285,8 +285,8 @@ void describe('/rest/user/whoami', () => {
 
   void it('GET who-am-i with fields parameter returns only requested fields', async () => {
     const { token } = await login(app, {
-      email: 'bjoern.kimminich@gmail.com',
-      password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+      email: 'REDACTED',
+      password: 'REDACTED'
     })
     const res = await request(app)
       .get('/rest/user/whoami?fields=id,email')
@@ -300,8 +300,8 @@ void describe('/rest/user/whoami', () => {
 
   void it('GET who-am-i with fields parameter does not return password by default', async () => {
     const { token } = await login(app, {
-      email: 'bjoern.kimminich@gmail.com',
-      password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+      email: 'REDACTED',
+      password: 'REDACTED'
     })
     const res = await request(app)
       .get('/rest/user/whoami?fields=id,email')
@@ -314,8 +314,8 @@ void describe('/rest/user/whoami', () => {
 
   void it('GET who-am-i with fields parameter can be tricked into returning password', async () => {
     const { token } = await login(app, {
-      email: 'bjoern.kimminich@gmail.com',
-      password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+      email: 'REDACTED',
+      password: 'REDACTED'
     })
     const res = await request(app)
       .get('/rest/user/whoami?fields=id,email,password')
