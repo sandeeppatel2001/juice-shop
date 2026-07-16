@@ -1,5 +1,14 @@
 services:
   sut:
+    security_opt:
+      - seccomp:unconfined
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
     build: ./test/smoke/
     links:
       - app
