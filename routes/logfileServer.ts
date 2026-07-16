@@ -15,7 +15,7 @@ export function serveLogFiles () {
 if (!resolvedPath.startsWith(path.resolve('logs/'))) {
   return res.status(403).send('Access denied');
 }
-res.sendFile(resolvedPath);
+res.sendFile(path.resolve('logs', file));
     } else {
       res.status(403)
       next(new Error('File names cannot contain forward slashes!'))
