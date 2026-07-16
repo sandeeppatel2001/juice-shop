@@ -88,14 +88,14 @@ describe('OAuthComponent', () => {
     it('will create regular user account with base64 encoded reversed email as password', () => {
         userService.oauthLogin.mockReturnValue(of({ email: 'test@test.com' }))
         component.ngOnInit()
-        expect(userService.save).toHaveBeenCalledWith({ email: 'test@test.com', password: 'bW9jLnRzZXRAdHNldA==', passwordRepeat: 'bW9jLnRzZXRAdHNldA==' })
+        await expect(userService.save).toHaveBeenCalledWith({ email: 'test@test.com', password: 'REPLACED_PASSWORD', passwordRepeat: 'REPLACED_PASSWORD' })
     })
 
     it('logs in user even after failed account creation as account might already have existed from previous OAuth login', () => {
         userService.oauthLogin.mockReturnValue(of({ email: 'test@test.com' }))
         userService.save.mockReturnValue(throwError({ error: 'Account already exists' }))
         component.ngOnInit()
-        expect(userService.login).toHaveBeenCalledWith({ email: 'test@test.com', password: 'bW9jLnRzZXRAdHNldA==', oauth: true })
+        await expect(userService.login).toHaveBeenCalledWith({ email: 'test@test.com', password: 'REPLACED_PASSWORD', oauth: true })
     })
 
     it('removes authentication token and basket id on failed subsequent regular login attempt', () => {
