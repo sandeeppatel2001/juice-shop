@@ -1,6 +1,6 @@
-FROM alpine
+FROM gcr.io/distroless/nodejs24-debian13:1.0.0
 
-RUN apk add curl
+RUN apk add --no-cache curl=7.80.0
 
 COPY smoke-test.sh smoke-test.sh
 
