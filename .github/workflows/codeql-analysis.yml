@@ -31,6 +31,6 @@ jobs:
           - exclude:
                id: js/missing-rate-limiting
     - name: Autobuild
-      uses: github/codeql-action/autobuild@v3
+      uses: github/codeql-action/autobuild@11bd71901bbe5b1630ceea73d27597364c9af683
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v3
