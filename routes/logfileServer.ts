@@ -14,7 +14,7 @@ export function serveLogFiles () {
       res.sendFile(path.resolve('logs/', file))
     } else {
       res.status(403)
-      next(new Error('File names cannot contain forward slashes!'))
+      next(new Error('Invalid file path! File names cannot contain forward slashes.'))
     }
   }
 }
