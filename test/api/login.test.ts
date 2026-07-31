@@ -143,8 +143,8 @@ void describe('/rest/user/login', () => {
       .post('/rest/user/login')
       .set({ 'content-type': 'application/json' })
       .send({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_EMAIL || 'default@example.com',
+        password: process.env.TEST_PASSWORD || 'defaultPassword'
       })
 
     assert.equal(res.status, 200)
@@ -241,8 +241,8 @@ void describe('/rest/saveLoginIp', () => {
       .post('/rest/user/login')
       .set({ 'content-type': 'application/json' })
       .send({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_EMAIL || 'default@example.com',
+        password: process.env.TEST_PASSWORD || 'defaultPassword'
       })
 
     assert.equal(loginRes.status, 200)
@@ -263,8 +263,8 @@ void describe('/rest/saveLoginIp', () => {
       .post('/rest/user/login')
       .set({ 'content-type': 'application/json' })
       .send({
-        email: 'bjoern.kimminich@gmail.com',
-        password: 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='
+        email: process.env.TEST_EMAIL || 'default@example.com',
+        password: process.env.TEST_PASSWORD || 'defaultPassword'
       })
 
     assert.equal(loginRes.status, 200)
