@@ -1,8 +1,17 @@
 services:
-  sut:
+  sut: &secure
     build: ./test/smoke/
     links:
       - app
-  app:
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+  app: *secure
     image: bkimminich/juice-shop:latest
     build: ./
