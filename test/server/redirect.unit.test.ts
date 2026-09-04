@@ -75,12 +75,17 @@ void describe('redirect', () => {
     assert.equal(challenges.redirectCryptoCurrencyChallenge.solved, true)
   })
 
-  void it('tricking the allowlist should solve "redirectChallenge"', () => {
+  void it('tricking the allowlist should NOT be allowed (prevent open redirect)', () => {
     req.query.to = 'http://kimminich.de?to=https://github.com/juice-shop/juice-shop'
     challenges.redirectChallenge = { solved: false, save } as unknown as Challenge
 
     performRedirect()(req, res, next)
 
-    assert.equal(challenges.redirectChallenge.solved, true)
+    // Should not redirect and should signal an error
+    assert.equal(res.redirect.mock.calls.length, 0)
+    assert.equal(next.mock.calls.length, 1)
+    assert.ok(next.mock.calls[0].arguments[0] instanceof Error)
+    // Challenge must not be marked as solved by tricking the allowlist
+    assert.equal(challenges.redirectChallenge.solved, false)
   })
 })

@@ -130,12 +130,36 @@ export const redirectAllowlist = new Set([
   'http://leanpub.com/juice-shop'
 ])
 
-export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl) // vuln-code-snippet vuln-line redirectChallenge
+export const isRedirectAllowed = (url?: string) => {
+  // Deny empty/undefined targets explicitly
+  if (!url) return false
+
+  // Allow application-internal redirects (relative paths)
+  if (startsWith(url, '/')) return true
+
+  try {
+    // Parse absolute URLs and compare normalized forms against the allowlist.
+    // Only exact matches of origin+pathname (without trailing slash) or full URL entries are allowed.
+    const parsed = new URL(url)
+    const normalized = (u: string) => u.endsWith('/') ? u.slice(0, -1) : u
+
+    for (const allowedUrl of redirectAllowlist) {
+      if (normalized(url) === normalized(allowedUrl)) return true
+      try {
+        const allowedParsed = new URL(allowedUrl)
+        if ((normalized(parsed.origin + parsed.pathname) === normalized(allowedParsed.origin + allowedParsed.pathname))) {
+          return true
+        }
+      } catch (err) {
+        // If allowedUrl is not an absolute URL, skip strict comparison
+      }
+    }
+  } catch (err) {
+    // If url is not a valid absolute URL and not a relative path, deny
+    return false
   }
-  return allowed
+
+  return false
 }
 // vuln-code-snippet end redirectCryptoCurrencyChallenge redirectChallenge
 
