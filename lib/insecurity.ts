@@ -174,12 +174,23 @@ export const isCustomer = (req: Request) => {
 
 export const appendUserId = () => {
   return (req: Request, res: Response, next: NextFunction) => {
-    try {
-      req.body.UserId = authenticatedUsers.tokenMap[utils.jwtFrom(req)].data.id
-      next()
-    } catch (error: unknown) {
-      res.status(401).json({ status: 'error', message: utils.getErrorMessage(error) })
+    // Use authenticatedUsers.from to safely resolve the authenticated user for this request
+    // This avoids direct access to the tokenMap and handles missing/invalid tokens gracefully.
+    const authUser = authenticatedUsers.from(req)
+    if (!authUser || !authUser.data || typeof authUser.data.id === 'undefined') {
+      // Do not allow the request to proceed without a valid authenticated user
+      return res.status(401).json({ status: 'error', message: 'Authentication required' })
     }
+
+    // Ensure req.body exists before assigning UserId
+    // Some middleware paths may not have initialized req.body yet.
+    if (req.body === undefined || req.body === null) {
+      // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+      req.body = {} as any
+    }
+
+    req.body.UserId = authUser.data.id
+    next()
   }
 }
 

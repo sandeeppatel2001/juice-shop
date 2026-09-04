@@ -111,6 +111,39 @@ void describe('insecurity', () => {
     })
   })
 
+  void describe('appendUserId middleware', () => {
+    void it('returns 401 when no authenticated user is present for request', async () => {
+      // simulate express req/res/next
+      const req: any = { headers: {} }
+      let status = 0
+      const res: any = { status: (s: number) => { status = s; return res }, json: () => ({}) }
+      let called = false
+      const next = () => { called = true }
+
+      const middleware = security.appendUserId()
+      // @ts-expect-error calling middleware directly
+      await middleware(req, res, next)
+      assert.equal(status, 401)
+      assert.equal(called, false)
+    })
+
+    void it('sets req.body.UserId when authenticated user is present', async () => {
+      // Put a fake token mapping into authenticatedUsers and simulate request with Authorization header
+      security.authenticatedUsers.put('tok-xyz', { data: { id: 42 } as unknown as any })
+      const req: any = { headers: { authorization: 'Bearer tok-xyz' }, body: {} }
+      let status = 0
+      const res: any = { status: (s: number) => { status = s; return res }, json: () => ({}) }
+      let called = false
+      const next = () => { called = true }
+
+      const middleware = security.appendUserId()
+      // @ts-expect-error calling middleware directly
+      await middleware(req, res, next)
+      assert.equal(called, true)
+      assert.equal(req.body.UserId, 42)
+    })
+  })
+
   void describe('sanitizeHtml', () => {
     void it('handles empty inputs by returning their string representation', () => {
       assert.equal(security.sanitizeHtml(''), '')
