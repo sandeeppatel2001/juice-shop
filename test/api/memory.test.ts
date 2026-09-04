@@ -23,7 +23,8 @@ void describe('/rest/memories', () => {
   void it('GET memories via public API', async () => {
     const res = await request(app)
       .get('/rest/memories')
-    assert.equal(res.status, 200)
+    // Memories endpoint now requires authentication
+    assert.equal(res.status, 401)
   })
 
   void it('GET memories via a valid authorization token', async () => {
