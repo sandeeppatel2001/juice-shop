@@ -18,14 +18,26 @@ before(async () => {
 
 void describe('/rest/track-order/:id', () => {
   void it('GET tracking results for the order id', async () => {
+    // authenticate before accessing protected tracking endpoint
+    const { token } = await (async () => {
+      // lazy import to avoid circular dependency in tests
+      const { login } = await import('./helpers/auth')
+      return login(app, { email: 'jim@' + (await import('config')).get('application.domain'), password: 'ncc-1701' })
+    })()
     const res = await request(app)
       .get('/rest/track-order/5267-f9cd5882f54c75a3')
+      .set({ Authorization: 'Bearer ' + token })
     assert.equal(res.status, 200)
   })
 
   void it('GET all orders by injecting into orderId', async () => {
+    const { token } = await (async () => {
+      const { login } = await import('./helpers/auth')
+      return login(app, { email: 'jim@' + (await import('config')).get('application.domain'), password: 'ncc-1701' })
+    })()
     const res = await request(app)
       .get('/rest/track-order/%27%20%7C%7C%20true%20%7C%7C%20%27')
+      .set({ Authorization: 'Bearer ' + token })
     assert.equal(res.status, 200)
     assert.ok(res.headers['content-type']?.includes('application/json'))
     assert.ok(Array.isArray(res.body.data))

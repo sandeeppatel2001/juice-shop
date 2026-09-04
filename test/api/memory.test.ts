@@ -21,8 +21,13 @@ before(async () => {
 
 void describe('/rest/memories', () => {
   void it('GET memories via public API', async () => {
+    const { token } = await login(app, {
+      email: 'jim@' + config.get<string>('application.domain'),
+      password: 'ncc-1701'
+    })
     const res = await request(app)
       .get('/rest/memories')
+      .set({ Authorization: 'Bearer ' + token })
     assert.equal(res.status, 200)
   })
 
