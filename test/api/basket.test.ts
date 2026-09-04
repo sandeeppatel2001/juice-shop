@@ -39,7 +39,7 @@ before(
   { timeout: 60000 }
 )
 
-void describe('/rest/basket/:id', () => {
+  void describe('/rest/basket/:id', () => {
   void it('GET existing basket by id is not allowed via public API', async () => {
     const res = await request(app).get('/rest/basket/1')
     assert.equal(res.status, 401)
@@ -58,6 +58,18 @@ void describe('/rest/basket/:id', () => {
     assert.ok(res.headers['content-type']?.includes('application/json'))
     assert.equal(res.body.data.id, 1)
     assert.equal(res.body.data.Products.length, 3)
+  })
+
+  void it('GET should forbid access to another user\'s basket even when authenticated', async () => {
+    // login as jim (owns basket 1) but try to access basket 2 (owned by another user)
+    const { token } = await login(app, {
+      email: 'jim@juice-sh.op',
+      password: 'ncc-1701'
+    })
+    const res = await request(app)
+      .get('/rest/basket/2')
+      .set({ Authorization: 'Bearer ' + token })
+    assert.equal(res.status, 403)
   })
 
   void it('GET basket should accept forged JWTs', async () => {

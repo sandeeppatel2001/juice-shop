@@ -17,6 +17,13 @@ export function retrieveBasket () {
     try {
       const id = req.params.id
       const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
+      // Enforce server-side ownership: only allow access to baskets belonging to
+      // the authenticated principal. This prevents a valid session from being
+      // reused to access another user's objects.
+      const user = security.authenticatedUsers.from(req)
+      if (basket && user && basket.UserId !== user.data.id) {
+        return res.status(403).json({ status: 'error', message: 'Access denied' })
+      }
       /* jshint eqeqeq:false */
       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
         const user = security.authenticatedUsers.from(req)
