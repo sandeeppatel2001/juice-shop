@@ -16,7 +16,18 @@ export function retrieveBasket () {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = req.params.id
-      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
+      // Enforce ownership at DB level: only return basket when it belongs to the requesting user
+      // `security.appendUserId()` middleware sets req.body.UserId for authenticated requests
+      const ownerId = req.body?.UserId
+      const whereClause: any = { id }
+      if (ownerId !== undefined) {
+        whereClause.UserId = ownerId
+      }
+      const basket = await BasketModel.findOne({ where: whereClause, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
+      if (!basket) {
+        // Either the basket does not exist or does not belong to the requester -> forbid access
+        return res.status(403).json({ status: 'error', message: 'Access denied' })
+      }
       /* jshint eqeqeq:false */
       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
         const user = security.authenticatedUsers.from(req)
