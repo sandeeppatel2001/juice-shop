@@ -116,9 +116,8 @@ void describe('/rest/basket/:id', () => {
     const res = await request(app)
       .get('/rest/basket/2')
       .set({ Authorization: 'Bearer ' + token })
-    assert.equal(res.status, 200)
-    assert.ok(res.headers['content-type']?.includes('application/json'))
-    assert.equal(res.body.data.id, 2)
+    // After ownership enforcement a user must not be able to retrieve another user's basket
+    assert.equal(res.status, 403)
   })
 })
 

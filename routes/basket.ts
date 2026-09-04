@@ -17,6 +17,13 @@ export function retrieveBasket () {
     try {
       const id = req.params.id
       const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
+      // Ensure the requesting user is the owner of the basket when authenticated.
+      // Use the authenticatedUsers cache to determine the current user's id if available.
+      const user = security.authenticatedUsers.from(req)
+      if (user && basket && (basket as any).UserId !== user.data.id) {
+        // Do not leak the existence or contents of another user's basket
+        return res.status(403).json({ error: 'Access denied' })
+      }
       /* jshint eqeqeq:false */
       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
         const user = security.authenticatedUsers.from(req)
