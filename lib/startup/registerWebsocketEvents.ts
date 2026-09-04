@@ -43,7 +43,22 @@ const registerWebsocketEvents = (server: any) => {
     })
 
     socket.on('verifySvgInjectionChallenge', (data: any) => {
-      challengeUtils.solveIf(challenges.svgInjectionChallenge, () => { return data?.match(/.*\.\.\/\.\.\/\.\.[\w/-]*?\/redirect\?to=https?:\/\/cataas.com\/cat.*/) && security.isRedirectAllowed(data) })
+      // Ensure data is a string and represents either a relative path or a valid absolute URL
+      const isString = typeof data === 'string'
+      let looksLikeUrl = false
+      if (isString) {
+        looksLikeUrl = data.startsWith('/')
+        if (!looksLikeUrl) {
+          try {
+            new URL(data)
+            looksLikeUrl = true
+          } catch (e) {
+            looksLikeUrl = false
+          }
+        }
+      }
+
+      challengeUtils.solveIf(challenges.svgInjectionChallenge, () => { return isString && looksLikeUrl && data?.match(/.*\.\.\/\.\.\/\.\.[\w\/-]*?\/redirect\?to=https?:\/\/cataas.com\/cat.*/) && security.isRedirectAllowed(data) })
     })
 
     socket.on('verifyCloseNotificationsChallenge', (data: any) => {

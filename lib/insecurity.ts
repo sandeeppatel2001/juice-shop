@@ -119,6 +119,7 @@ function hasValidFormat (coupon: string) {
 }
 
 // vuln-code-snippet start redirectCryptoCurrencyChallenge redirectChallenge
+// Allowed redirect targets. Keep as full URLs so maintainers can list exact trusted endpoints.
 export const redirectAllowlist = new Set([
   'https://github.com/juice-shop/juice-shop',
   'https://blockchain.info/address/1AbKfgvw9psQ41NbLi8kufDQTezwG8DRZm', // vuln-code-snippet vuln-line redirectCryptoCurrencyChallenge
@@ -130,12 +131,37 @@ export const redirectAllowlist = new Set([
   'http://leanpub.com/juice-shop'
 ])
 
+// Validates redirect targets strictly:
+// - allow relative internal paths that start with '/'
+// - allow absolute URLs only if their origin (scheme + host + port) exactly matches an allow-listed origin
+// This prevents substring-based bypasses like "https://attacker.com/?q=https://github.com/..."
 export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl) // vuln-code-snippet vuln-line redirectChallenge
+  if (!url) return false
+
+  // Allow relative internal paths
+  if (url.startsWith('/')) return true
+
+  try {
+    const parsed = new URL(url)
+
+    for (const allowedUrl of redirectAllowlist) {
+      try {
+        const allowedParsed = new URL(allowedUrl)
+        if (parsed.origin === allowedParsed.origin) {
+          // origin matches an allow-listed origin -> allow
+          return true
+        }
+      } catch (e) {
+        // ignore malformed entries in the allowlist
+        continue
+      }
+    }
+
+    return false
+  } catch (e) {
+    // If the provided URL cannot be parsed as absolute and isn't a relative path, disallow
+    return false
   }
-  return allowed
 }
 // vuln-code-snippet end redirectCryptoCurrencyChallenge redirectChallenge
 
