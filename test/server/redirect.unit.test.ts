@@ -76,11 +76,16 @@ void describe('redirect', () => {
   })
 
   void it('tricking the allowlist should solve "redirectChallenge"', () => {
+    // With stricter validation, embedding an allowlisted URL as a query parameter
+    // should NOT be considered an allowlisted redirect target.
     req.query.to = 'http://kimminich.de?to=https://github.com/juice-shop/juice-shop'
     challenges.redirectChallenge = { solved: false, save } as unknown as Challenge
 
     performRedirect()(req, res, next)
 
-    assert.equal(challenges.redirectChallenge.solved, true)
+    // No redirect should occur and the challenge should remain unsolved
+    assert.equal(res.redirect.mock.calls.length, 0)
+    assert.equal(next.mock.calls.length, 1)
+    assert.equal(challenges.redirectChallenge.solved, false)
   })
 })
