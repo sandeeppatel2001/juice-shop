@@ -22,9 +22,14 @@ before(async () => {
 }, { timeout: 60000 })
 
 void describe('/api/Challenges', () => {
-  void it('GET all challenges', async () => {
+  void it('GET all challenges requires authentication', async () => {
+    const resUnauthorized = await request(app)
+      .get('/api/Challenges')
+    assert.equal(resUnauthorized.status, 401)
+
     const res = await request(app)
       .get('/api/Challenges')
+      .set(authHeader)
     assert.equal(res.status, 200)
     assert.ok(res.headers['content-type']?.includes('application/json'))
     assert.ok(Array.isArray(res.body.data))

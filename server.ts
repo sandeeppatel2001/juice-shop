@@ -370,6 +370,8 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   // app.put('/api/Products/:id', security.isAuthorized()) // vuln-code-snippet vuln-line changeProductChallenge
   app.delete('/api/Products/:id', security.denyAll())
   /* Challenges: GET list of challenges allowed. Everything else forbidden entirely */
+  /* Require authentication for listing challenges to prevent unauthenticated access to challenge metadata */
+  app.get('/api/Challenges', security.isAuthorized())
   app.post('/api/Challenges', security.denyAll())
   app.use('/api/Challenges/:id', security.denyAll())
   /* Hints: GET and PUT hints allowed. Everything else forbidden */
