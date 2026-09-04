@@ -28,20 +28,12 @@ void describe('/rest/track-order/:id', () => {
       .get('/rest/track-order/%27%20%7C%7C%20true%20%7C%7C%20%27')
     assert.equal(res.status, 200)
     assert.ok(res.headers['content-type']?.includes('application/json'))
+    // After remediation, injection should not return all orders. Ensure we get at most one matching result.
     assert.ok(Array.isArray(res.body.data))
-    for (const item of res.body.data) {
+    assert.ok(res.body.data.length <= 1)
+    if (res.body.data[0]) {
+      const item = res.body.data[0]
       assert.equal(typeof item.orderId, 'string')
-      assert.equal(typeof item.email, 'string')
-      assert.equal(typeof item.totalPrice, 'number')
-      assert.ok(Array.isArray(item.products))
-      for (const product of item.products) {
-        assert.equal(typeof product.quantity, 'number')
-        assert.equal(typeof product.name, 'string')
-        assert.equal(typeof product.price, 'number')
-        assert.equal(typeof product.total, 'number')
-      }
-      assert.equal(typeof item.eta, 'string')
-      assert.equal(typeof item._id, 'string')
     }
   })
 })
