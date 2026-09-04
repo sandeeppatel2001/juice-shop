@@ -175,8 +175,26 @@ export const isCustomer = (req: Request) => {
 export const appendUserId = () => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      req.body.UserId = authenticatedUsers.tokenMap[utils.jwtFrom(req)].data.id
-      next()
+      const token = utils.jwtFrom(req)
+      // Prefer verified token payload when available instead of trusting cache only
+      if (token && verify(token)) {
+        const decoded = decode(token)
+        // decoded token payload contains the user data under `data`
+        if (decoded && decoded.data && decoded.data.id) {
+          req.body.UserId = decoded.data.id
+          return next()
+        }
+      }
+
+      // Fallback to cached authenticated users (older sessions stored in memory)
+      const cached = authenticatedUsers.get(token)
+      if (cached && cached.data && cached.data.id) {
+        req.body.UserId = cached.data.id
+        return next()
+      }
+
+      // No valid user mapping found -> unauthorized
+      throw new Error('Not authorized')
     } catch (error: unknown) {
       res.status(401).json({ status: 'error', message: utils.getErrorMessage(error) })
     }

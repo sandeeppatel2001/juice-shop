@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import request from 'supertest'
 import type { Express } from 'express'
 import { createTestApp } from './helpers/setup'
-import { login } from './helpers/auth'
+import { login, register } from './helpers/auth'
 
 let app: Express
 let authHeader: { Authorization: string, 'content-type': string }
@@ -133,6 +133,22 @@ void describe('/api/Addresss/:id', () => {
       .get('/api/Addresss/' + addressId)
       .set(authHeader)
     assert.equal(res.status, 200)
+  })
+
+  void it('GET address by id is forbidden for other authenticated users', async () => {
+    // create a second user and try to access the first user's address
+    await register(app, { email: 'attacker@juice-sh.op', password: 's3cr3t' }).catch(() => {})
+    const attacker = await login(app, { email: 'attacker@juice-sh.op', password: 's3cr3t' })
+    const attackerHeader = { Authorization: 'Bearer ' + attacker.token, 'content-type': 'application/json' }
+
+    const res = await request(app)
+      .get('/api/Addresss/' + addressId)
+      .set(attackerHeader)
+
+    // should not be allowed to access another user's address
+    assert.equal(res.status, 400)
+    assert.equal(res.body.status, 'error')
+    assert.equal(res.body.data, 'Malicious activity detected.')
   })
 
   void it('GET address by non-existing id returns 400 for authorized user', async () => {
