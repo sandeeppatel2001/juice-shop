@@ -371,7 +371,10 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   app.delete('/api/Products/:id', security.denyAll())
   /* Challenges: GET list of challenges allowed. Everything else forbidden entirely */
   app.post('/api/Challenges', security.denyAll())
-  app.use('/api/Challenges/:id', security.denyAll())
+  // Only block modification endpoints for individual challenges; allow GET (listing and read)
+  app.put('/api/Challenges/:id', security.denyAll())
+  app.delete('/api/Challenges/:id', security.denyAll())
+  app.patch('/api/Challenges/:id', security.denyAll())
   /* Hints: GET and PUT hints allowed. Everything else forbidden */
   app.post('/api/Hints', security.denyAll())
   app.route('/api/Hints/:id')
@@ -478,6 +481,10 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
 
   // vuln-code-snippet start registerAdminChallenge
   /* Generated API endpoints */
+  // Restrict access to challenge listings and individual challenge reads to authorized users.
+  // Place these route guards before finale.initialize so they run prior to the auto-generated handlers.
+  app.get('/api/Challenges', security.isAuthorized())
+  app.get('/api/Challenges/:id', security.isAuthorized())
   finale.initialize({ app, sequelize: seq })
 
   const autoModels = [

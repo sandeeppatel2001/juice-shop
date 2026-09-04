@@ -25,6 +25,7 @@ void describe('/api/Challenges', () => {
   void it('GET all challenges', async () => {
     const res = await request(app)
       .get('/api/Challenges')
+      .set(authHeader)
     assert.equal(res.status, 200)
     assert.ok(res.headers['content-type']?.includes('application/json'))
     assert.ok(Array.isArray(res.body.data))
@@ -53,11 +54,11 @@ void describe('/api/Challenges', () => {
 })
 
 void describe('/api/Challenges/:id', () => {
-  void it('GET existing challenge by id is forbidden via public API even when authenticated', async () => {
+  void it('GET existing challenge by id requires authentication', async () => {
     const res = await request(app)
       .get('/api/Challenges/1')
       .set(authHeader)
-    assert.equal(res.status, 401)
+    assert.equal(res.status, 200)
   })
 
   void it('PUT update existing challenge is forbidden via public API even when authenticated', async () => {
