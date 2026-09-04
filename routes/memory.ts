@@ -5,7 +5,6 @@
 
 import { type Request, type Response, type NextFunction } from 'express'
 import { MemoryModel } from '../models/memory'
-import { UserModel } from '../models/user'
 
 export function addMemory () {
   return async (req: Request, res: Response, next: NextFunction) => {
@@ -21,7 +20,10 @@ export function addMemory () {
 
 export function getMemories () {
   return async (req: Request, res: Response, next: NextFunction) => {
-    const memories = await MemoryModel.findAll({ include: [UserModel] })
+    // Only return memories of the authenticated user. appendUserId middleware
+    // sets req.body.UserId from the authenticated token.
+    const userId = req.body.UserId
+    const memories = await MemoryModel.findAll({ where: { UserId: userId } })
     res.status(200).json({ status: 'success', data: memories })
   }
 }
