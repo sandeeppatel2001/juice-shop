@@ -76,11 +76,14 @@ void describe('redirect', () => {
   })
 
   void it('tricking the allowlist should solve "redirectChallenge"', () => {
+    // Previously a substring-based allowlist allowed this trick. With stricter
+    // validation based on URL origin/path this should no longer be considered
+    // a valid redirect target.
     req.query.to = 'http://kimminich.de?to=https://github.com/juice-shop/juice-shop'
     challenges.redirectChallenge = { solved: false, save } as unknown as Challenge
 
     performRedirect()(req, res, next)
 
-    assert.equal(challenges.redirectChallenge.solved, true)
+    assert.equal(challenges.redirectChallenge.solved, false)
   })
 })

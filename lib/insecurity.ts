@@ -131,11 +131,57 @@ export const redirectAllowlist = new Set([
 ])
 
 export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl) // vuln-code-snippet vuln-line redirectChallenge
+  // Allow relative paths (internal redirects)
+  if (!url) {
+    return false
   }
-  return allowed
+  if (url.startsWith('/')) {
+    return true
+  }
+
+  // Only allow absolute URLs that match an allowlisted origin and path
+  let candidate = url
+  let target: URL | undefined
+  try {
+    target = new URL(candidate)
+  } catch (e) {
+    // If input contains an embedded `to` parameter (e.g. ".../redirect?to=https://..."),
+    // extract and validate that value instead.
+    const m = candidate.match(/[?&]to=([^&]+)/)
+    if (m && m[1]) {
+      try {
+        candidate = decodeURIComponent(m[1])
+      } catch (e) {
+        candidate = m[1]
+      }
+      try {
+        target = new URL(candidate)
+      } catch (e) {
+        return false
+      }
+    } else {
+      // Not an absolute URL and no embedded to= parameter -> disallow
+      return false
+    }
+  }
+
+  for (const allowedUrl of redirectAllowlist) {
+    try {
+      const allowed = new URL(allowedUrl)
+      // Require exact origin match (scheme + hostname + port)
+      if (allowed.origin !== target!.origin) {
+        continue
+      }
+      // If allowed specifies a pathname other than '/', require the target to start with that path
+      const allowedPath = allowed.pathname === '/' ? '/' : allowed.pathname
+      if (allowedPath === '/' || target!.pathname.startsWith(allowedPath)) {
+        return true
+      }
+    } catch (e) {
+      continue
+    }
+  }
+  return false
 }
 // vuln-code-snippet end redirectCryptoCurrencyChallenge redirectChallenge
 

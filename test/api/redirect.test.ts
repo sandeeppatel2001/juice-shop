@@ -99,6 +99,9 @@ void describe('/redirect', () => {
   })
 
   void it('GET redirected to target URL in "to" parameter when a allow-listed URL is part of the query string', async () => {
+    // This used to pass because substring matching allowed the trick. With
+    // stricter origin/path validation we should still allow internal relative
+    // paths but not external redirects embedded as parameters.
     const res = await request(app)
       .get('/redirect?to=/score-board?satisfyIndexOf=https://github.com/juice-shop/juice-shop')
       .redirects(1)
