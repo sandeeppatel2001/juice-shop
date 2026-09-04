@@ -490,7 +490,9 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
     { name: 'Recycle', exclude: [], model: RecycleModel },
     { name: 'SecurityQuestion', exclude: [], model: SecurityQuestionModel },
     { name: 'SecurityAnswer', exclude: [], model: SecurityAnswerModel },
-    { name: 'Address', exclude: [], model: AddressModel },
+    // Address routes are implemented manually to enforce per-object ownership checks
+    // (see routes/address.ts). Do not let finale auto-generate endpoints for Address
+    // as those would not include the required ownership middleware.
     { name: 'PrivacyRequest', exclude: [], model: PrivacyRequestModel },
     { name: 'Card', exclude: [], model: CardModel },
     { name: 'Quantity', exclude: [], model: QuantityModel },

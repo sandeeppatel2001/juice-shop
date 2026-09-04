@@ -135,6 +135,33 @@ void describe('/api/Addresss/:id', () => {
     assert.equal(res.status, 200)
   })
 
+  void it('GET address by id of another user is forbidden', async () => {
+    // register another user and create an address for them
+    const { register } = await import('./helpers/auth')
+    const resReg = await register(app, { email: 'other@juice-sh.op', password: 'Password1' })
+    assert.ok(resReg)
+
+    const { token: otherToken } = await import('./helpers/auth').then(h => h.login(app, { email: 'other@juice-sh.op', password: 'Password1' }))
+
+    const resCreate = await request(app).post('/api/Addresss').set({ Authorization: 'Bearer ' + otherToken, 'content-type': 'application/json' }).send({
+      fullName: 'Other',
+      mobileNum: '9800000001',
+      zipCode: 'NX 102',
+      streetAddress: 'Other Street',
+      city: 'NYC',
+      state: 'NY',
+      country: 'USA'
+    })
+    assert.equal(resCreate.status, 201)
+    const otherAddressId = resCreate.body.data.id
+
+    // jim (authHeader) should not be able to access other's address
+    const res = await request(app).get('/api/Addresss/' + otherAddressId).set(authHeader)
+    // The route returns 400 for unauthorized access attempts
+    assert.equal(res.status, 400)
+    assert.equal(res.body.status, 'error')
+  })
+
   void it('GET address by non-existing id returns 400 for authorized user', async () => {
     const nonExistingId = 999999
     const res = await request(app)
