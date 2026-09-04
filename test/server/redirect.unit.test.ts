@@ -81,6 +81,10 @@ void describe('redirect', () => {
 
     performRedirect()(req, res, next)
 
-    assert.equal(challenges.redirectChallenge.solved, true)
+    // With strict origin matching the trick should no longer work
+    assert.equal(challenges.redirectChallenge.solved, false)
+    assert.equal(res.redirect.mock.calls.length, 0)
+    assert.equal(next.mock.calls.length, 1)
+    assert.ok(next.mock.calls[0].arguments[0] instanceof Error)
   })
 })

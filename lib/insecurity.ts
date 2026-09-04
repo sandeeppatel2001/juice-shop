@@ -131,11 +131,39 @@ export const redirectAllowlist = new Set([
 ])
 
 export const isRedirectAllowed = (url: string) => {
-  let allowed = false
-  for (const allowedUrl of redirectAllowlist) {
-    allowed = allowed || url.includes(allowedUrl) // vuln-code-snippet vuln-line redirectChallenge
+  // Reject empty/undefined values early
+  if (!url) {
+    return false
   }
-  return allowed
+
+  try {
+    // Allow relative URLs (same-origin) that start with '/'
+    if (url.startsWith('/')) {
+      return true
+    }
+
+    // Parse absolute URLs and ensure they use http(s)
+    const parsed = new URL(url)
+    if (!['http:', 'https:'].includes(parsed.protocol)) {
+      return false
+    }
+
+    // Build a set of allowed origins from the allowlist (strict origin matching)
+    const allowedOrigins = new Set<string>()
+    for (const allowedUrl of redirectAllowlist) {
+      try {
+        const origin = new URL(allowedUrl).origin
+        allowedOrigins.add(origin)
+      } catch (e) {
+        // ignore malformed entries
+      }
+    }
+
+    return allowedOrigins.has(parsed.origin)
+  } catch (e) {
+    // If URL parsing fails, do not allow the redirect
+    return false
+  }
 }
 // vuln-code-snippet end redirectCryptoCurrencyChallenge redirectChallenge
 
