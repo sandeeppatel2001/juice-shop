@@ -111,6 +111,24 @@ void describe('insecurity', () => {
     })
   })
 
+  void describe('jwt verification', () => {
+    void it('rejects unsigned tokens (alg none)', () => {
+      const base64Url = (obj: any) => Buffer.from(JSON.stringify(obj)).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
+      const header = { alg: 'none', typ: 'JWT' }
+      const payload = { data: { id: 1 } }
+      const unsignedToken = `${base64Url(header)}.${base64Url(payload)}.`
+      assert.equal(security.verify(unsignedToken), false)
+    })
+
+    void it('accepts properly signed RS256 tokens', () => {
+      const token = security.authorize({ data: { id: 1 } as unknown as UserModel })
+      assert.equal(security.verify(token), true)
+      const decoded: any = security.decode(token)
+      // decoded should contain our data
+      assert.equal(decoded.data.id, 1)
+    })
+  })
+
   void describe('appendUserId middleware', () => {
     void it('returns 401 when no authenticated user is present for request', async () => {
       // simulate express req/res/next

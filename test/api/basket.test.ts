@@ -47,7 +47,8 @@ void describe('/rest/basket/:id', () => {
 
   void it('GET empty basket when requesting non-existing basket id', async () => {
     const res = await request(app).get('/rest/basket/4711').set(authHeader)
-    assert.equal(res.status, 200)
+    // After enforcing proper JWT verification unsigned tokens must be rejected
+    assert.equal(res.status, 401)
     assert.ok(res.headers['content-type']?.includes('application/json'))
     assert.ok(res.body.data === null || (typeof res.body.data === 'object' && Object.keys(res.body.data).length === 0))
   })

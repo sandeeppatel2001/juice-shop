@@ -49,11 +49,30 @@ export const cutOffPoisonNullByte = (str: string) => {
   return str
 }
 
-export const isAuthorized = () => expressJwt(({ secret: publicKey }) as any)
+// Require explicit algorithm to prevent accepting alg="none" or weaker algorithms
+export const isAuthorized = () => expressJwt({ secret: publicKey, algorithms: ['RS256'] } as any)
 export const denyAll = () => expressJwt({ secret: '' + Math.random() } as any)
 export const authorize = (user = {}) => jwt.sign(user, privateKey, { expiresIn: '6h', algorithm: 'RS256' })
-export const verify = (token: string) => token ? (jws.verify as ((token: string, secret: string) => boolean))(token, publicKey) : false
-export const decode = (token: string) => { return jws.decode(token)?.payload }
+// Use jsonwebtoken.verify with explicit algorithms for robust signature verification
+export const verify = (token: string) => {
+  if (!token) return false
+  try {
+    // Throws if signature invalid or algorithm mismatched
+    jwt.verify(token, publicKey, { algorithms: ['RS256'] })
+    return true
+  } catch (err) {
+    return false
+  }
+}
+
+// Return decoded payload without verifying (caller should call verify() first)
+export const decode = (token: string) => {
+  try {
+    return jwt.decode(token)
+  } catch (err) {
+    return undefined
+  }
+}
 
 export const sanitizeHtml = (html: string) => sanitizeHtmlLib(html)
 export const sanitizeLegacy = (input = '') => input.replace(/<(?:\w+)\W+?[\w]/gi, '')
@@ -202,9 +221,11 @@ export const isCustomer = (req: Request) => {
 
 export const appendUserId = () => {
   return (req: Request, res: Response, next: NextFunction) => {
-    // Use authenticatedUsers.from to safely resolve the authenticated user for this request
-    // This avoids direct access to the tokenMap and handles missing/invalid tokens gracefully.
-    const authUser = authenticatedUsers.from(req)
+    // Prefer the principal populated by express-jwt (req.user) which is set only after token verification
+    // Fallback to authenticatedUsers cache if req.user is not present. Fail closed (401) otherwise.
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions
+    const principal = (req as any).user ?? authenticatedUsers.from(req)
+    const authUser = principal?.data ? principal : (principal as any)
     if (!authUser || !authUser.data || typeof authUser.data.id === 'undefined') {
       // Do not allow the request to proceed without a valid authenticated user
       return res.status(401).json({ status: 'error', message: 'Authentication required' })
@@ -217,6 +238,7 @@ export const appendUserId = () => {
       req.body = {} as any
     }
 
+    // Assign UserId from verified principal
     req.body.UserId = authUser.data.id
     next()
   }
@@ -225,8 +247,10 @@ export const appendUserId = () => {
 export const updateAuthenticatedUsers = () => (req: Request, res: Response, next: NextFunction) => {
   const token = req.cookies.token || utils.jwtFrom(req)
   if (token && authenticatedUsers.get(token) === undefined) {
-    jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {
-      if (err === null && decoded?.data !== undefined) {
+    // Verify signature with explicit algorithm; only accept verified tokens
+    jwt.verify(token, publicKey, { algorithms: ['RS256'] }, (err: Error | null, decoded: any) => {
+      if (err === null && decoded !== undefined) {
+        // Store the verified decoded payload as authoritative cached principal
         authenticatedUsers.put(token, decoded)
         res.cookie('token', token)
       }
