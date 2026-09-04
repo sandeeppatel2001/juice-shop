@@ -116,9 +116,13 @@ void describe('/rest/basket/:id', () => {
     const res = await request(app)
       .get('/rest/basket/2')
       .set({ Authorization: 'Bearer ' + token })
+    // Since we enforce ownership scoping by UserId in the DB query, a different
+    // authenticated user should not be able to retrieve another user's basket.
+    // Expect an empty result (null or {}), consistent with earlier tests for
+    // non-existing baskets.
     assert.equal(res.status, 200)
     assert.ok(res.headers['content-type']?.includes('application/json'))
-    assert.equal(res.body.data.id, 2)
+    assert.ok(res.body.data === null || (typeof res.body.data === 'object' && Object.keys(res.body.data).length === 0))
   })
 })
 

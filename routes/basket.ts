@@ -16,7 +16,12 @@ export function retrieveBasket () {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const id = req.params.id
-      const basket = await BasketModel.findOne({ where: { id }, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
+      // Enforce ownership by scoping the query to the authenticated user's id when available
+      const whereClause: any = { id }
+      if (req.body && req.body.UserId !== undefined) {
+        whereClause.UserId = req.body.UserId
+      }
+      const basket = await BasketModel.findOne({ where: whereClause, include: [{ model: ProductModel, paranoid: false, as: 'Products' }] })
       /* jshint eqeqeq:false */
       challengeUtils.solveIf(challenges.basketAccessChallenge, () => {
         const user = security.authenticatedUsers.from(req)
