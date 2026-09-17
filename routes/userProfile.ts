@@ -91,9 +91,16 @@ export function getUserProfile () {
         return username && user?.profileImage.match(/;[ ]*script-src(.)*'unsafe-inline'/g) !== null && utils.contains(username, '<script>alert(`xss`)</script>')
       })
 
-      res.set({
-        'Content-Security-Policy': CSP
-      })
+      // Only set a per-route CSP if none exists to avoid overriding a global policy
+      try {
+        const existing = res.getHeader('Content-Security-Policy')
+        if (!existing) {
+          res.setHeader('Content-Security-Policy', CSP)
+        }
+      } catch (err) {
+        // If header operations fail (e.g. streaming responses), fall back to setting the header
+        try { res.setHeader('Content-Security-Policy', CSP) } catch (e) { /* ignore */ }
+      }
 
       res.send(fn(user))
     } catch (err) {
