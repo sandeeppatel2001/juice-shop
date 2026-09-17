@@ -193,6 +193,30 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
     }
   }))
 
+  /* Ensure a secure default Content-Security-Policy is present on every response.
+     Some routes may omit or override CSP; this middleware sets a conservative fallback
+     that will only be applied when no CSP header has been set by previous handlers. */
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    try {
+      const existing = res.getHeader('Content-Security-Policy')
+      if (!existing) {
+        const defaultCsp = [
+          "default-src 'self'",
+          "script-src 'self'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' data:",
+          "object-src 'none'",
+          "base-uri 'self'",
+          "frame-ancestors 'self'"
+        ].join('; ')
+        res.setHeader('Content-Security-Policy', defaultCsp)
+      }
+    } catch (err) {
+      // If header operations fail for special responses (streams, SSE), ignore and continue
+    }
+    next()
+  })
+
   /* Hiring header */
   app.use((req: Request, res: Response, next: NextFunction) => {
     res.append('X-Recruiting', config.get('application.securityTxt.hiring'))
