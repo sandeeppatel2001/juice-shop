@@ -91,9 +91,21 @@ export function getUserProfile () {
         return username && user?.profileImage.match(/;[ ]*script-src(.)*'unsafe-inline'/g) !== null && utils.contains(username, '<script>alert(`xss`)</script>')
       })
 
-      res.set({
-        'Content-Security-Policy': CSP
-      })
+      try {
+        const existing = res.getHeader('Content-Security-Policy')
+        if (!existing) {
+          // Only set the per-route CSP when no CSP header is present to avoid
+          // unintentionally overriding a global, more restrictive policy.
+          res.setHeader('Content-Security-Policy', CSP)
+        } else {
+          // If a CSP is already present, we do not override it. Optionally, one
+          // could merge directives here, but merging CSPs safely is non-trivial
+          // and out of scope for this fix.
+        }
+      } catch (e) {
+        // If header inspection isn't supported, fall back to setting the header.
+        res.setHeader('Content-Security-Policy', CSP)
+      }
 
       res.send(fn(user))
     } catch (err) {
