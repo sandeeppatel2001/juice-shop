@@ -185,6 +185,40 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   /* Security middleware */
   app.use(helmet.noSniff())
   app.use(helmet.frameguard())
+  // Add a global Content Security Policy to mitigate XSS and data injection attacks
+  app.use(helmet.contentSecurityPolicy({
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-eval'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'https:'],
+      fontSrc: ["'self'"],
+      connectSrc: ["'self'"],
+      frameAncestors: ["'self'"],
+      objectSrc: ["'none'"],
+      baseUri: ["'self'"]
+    }
+  }))
+  /* Ensure a secure default Content-Security-Policy is present on every response.
+     Some handlers (streams, file downloads, or per-route logic) may overwrite or omit
+     the header. This middleware sets a conservative default only when no CSP header
+     has been set yet so it does not override more specific policies.
+  */
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    try {
+      const existing = res.getHeader('Content-Security-Policy')
+      if (!existing) {
+        const defaultCsp = "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+        // Use setHeader to avoid replacing any existing CSP set later in the response lifecycle
+        res.setHeader('Content-Security-Policy', defaultCsp)
+      }
+    } catch (e) {
+      // In case the response object does not support header inspection in some contexts,
+      // fail open (do not block the request) — Helmet's CSP will still be applied where possible.
+    }
+    next()
+  })
   // app.use(helmet.xssFilter()); // = no protection from persisted XSS via RESTful API
   app.disable('x-powered-by')
   app.use(featurePolicy({
