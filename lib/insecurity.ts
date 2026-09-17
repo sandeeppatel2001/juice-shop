@@ -187,10 +187,12 @@ export const updateAuthenticatedUsers = () => (req: Request, res: Response, next
   const token = req.cookies.token || utils.jwtFrom(req)
   if (token && authenticatedUsers.get(token) === undefined) {
     jwt.verify(token, publicKey, (err: Error | null, decoded: any) => {
-      if (err === null && decoded?.data !== undefined) {
-        authenticatedUsers.put(token, decoded)
-        res.cookie('token', token)
-      }
+        if (err === null && decoded?.data !== undefined) {
+          authenticatedUsers.put(token, decoded)
+          // Ensure the token cookie cannot be accessed by client-side scripts.
+          // Also set secure when the request appears to be over TLS and a SameSite policy.
+          res.cookie('token', token, { httpOnly: true, secure: (req.secure || req.protocol === 'https'), sameSite: 'lax' })
+        }
     })
   }
   next()
