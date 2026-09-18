@@ -39,7 +39,8 @@ export function updateUserProfile () {
       const userWithStatus = utils.queryResultToJson(savedUser)
       const updatedToken = security.authorize(userWithStatus)
       security.authenticatedUsers.put(updatedToken, userWithStatus)
-      res.cookie('token', updatedToken)
+      // Ensure auth cookie is HttpOnly and uses secure/SameSite policies when appropriate
+      res.cookie('token', updatedToken, { httpOnly: true, secure: (req.secure || req.protocol === 'https'), sameSite: 'lax' })
       res.location(process.env.BASE_PATH + '/profile')
       res.redirect(process.env.BASE_PATH + '/profile')
     } catch (error) {
